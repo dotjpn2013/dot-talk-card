@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>dot. TALK CARD</title>
+<style>
+  :root{
+    --l1:#F4B81E; --l1-txt:#7a5600;
+    --l2:#EF7F2B;
+    --l3:#5E9E42;
+    --l4:#7B57C4;
+    --ink:#2b2620;
+    --paper:#fffdf8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    height:100%; margin:0;
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 8% 12%, rgba(244,184,30,0.35), transparent 40%),
+      radial-gradient(circle at 90% 8%, rgba(94,158,66,0.30), transparent 42%),
+      radial-gradient(circle at 85% 85%, rgba(123,87,196,0.30), transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(239,127,43,0.28), transparent 42%),
+      #fbf6ec;
+    overflow-x:hidden;
+  }
+  .app{
+    min-height:100%;
+    display:flex; flex-direction:column; align-items:center;
+    padding:26px 16px 40px;
+  }
+  header{ text-align:center; margin-bottom:8px; }
+  .brand{
+    font-size:30px; font-weight:800; letter-spacing:0.01em;
+    color:var(--ink);
+  }
+  .dot-o{
+    display:inline-block;
+    width:0.24em; height:0.24em;
+    border-radius:50%;
+    margin-left:0.05em;
+    position:relative;
+    top:-0.01em;
+  }
+  h1{
+    margin:2px 0 6px;
+    font-size:13px; font-weight:700; letter-spacing:0.32em;
+    color:#6b6355; text-transform:uppercase;
+  }
+  .sub{
+    font-size:12.5px; color:#8a8272; margin-bottom:22px; text-align:center; max-width:280px; line-height:1.5;
+  }
+
+  .stage{
+    position:relative;
+    width:min(78vw, 300px);
+    aspect-ratio: 3 / 4.3;
+    perspective:1600px;
+    margin-bottom:22px;
+  }
+  .deck-shadow span{
+    position:absolute; inset:0; border-radius:18px;
+    background:#efe8d6; border:1px solid rgba(0,0,0,0.04);
+  }
+  .deck-shadow span:nth-child(1){ transform: translate(7px,11px) rotate(3.4deg); opacity:0.7;}
+  .deck-shadow span:nth-child(2){ transform: translate(3px,6px) rotate(1.7deg); opacity:0.85;}
+
+  .card{
+    position:absolute; inset:0;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition: transform 0.7s cubic-bezier(.4,.2,.2,1);
+    transform: rotateY(0deg);
+  }
+  .card.pulse{ animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse{
+    0%,100%{ transform: rotateY(0deg) translateY(0);}
+    50%{ transform: rotateY(0deg) translateY(-6px);}
+  }
+
+  .face{
+    position:absolute; inset:0;
+    border-radius:18px;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    overflow:hidden;
+    box-shadow: 0 14px 32px rgba(60,45,20,0.18);
+  }
+
+  /* BACK FACE - playful "box" look */
+  .face-back{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(244,184,30,0.9), transparent 38%),
+      radial-gradient(circle at 90% 15%, rgba(94,158,66,0.85), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(123,87,196,0.9), transparent 42%),
+      radial-gradient(circle at 10% 88%, rgba(239,127,43,0.88), transparent 40%),
+      linear-gradient(160deg,#fef7e6,#fbeed2);
+    display:flex; align-items:center; justify-content:center;
+    padding:22px;
+  }
+  .back-plate{
+    width:100%; height:78%;
+    background:rgba(255,253,248,0.92);
+    border-radius:14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px;
+    box-shadow: 0 4px 18px rgba(60,45,20,0.10) inset;
+  }
+  .back-mark{ font-size:34px; font-weight:800; color:var(--ink); }
+  .back-sub{ font-size:11px; letter-spacing:0.3em; color:#a89a80; font-weight:700; }
+  .back-tap{
+    position:absolute; bottom:14px; left:0; right:0;
+    text-align:center; font-size:11px; letter-spacing:0.1em; color:#6b6355; font-weight:600;
+  }
+
+  /* FRONT FACE - mimics real card layout */
+  .face-front{
+    transform: rotateY(180deg);
+    background: var(--paper);
+    display:flex; flex-direction:column;
+  }
+  .corner-flag{
+    position:absolute; top:16px; left:16px;
+    width:58px; height:58px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 14px rgba(60,45,20,0.22);
+  }
+  .flag-num{
+    font-size:26px; font-weight:800; color:#fff;
+    text-shadow:0 1px 2px rgba(0,0,0,0.12);
+  }
+  .tag-pill{
+    position:absolute; top:14px; right:16px;
+    font-size:10px; font-weight:700; letter-spacing:0.16em;
+    color:#a89a80; text-transform:uppercase;
+  }
+  .q-wrap{
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    padding:46px 24px 8px;
+    text-align:left;
+  }
+  .q-text{
+    font-size:19px; line-height:1.6; font-weight:700; color:var(--ink);
+  }
+  .front-wordmark{
+    padding:6px 20px 20px;
+    font-size:16px; font-weight:800; letter-spacing:0.06em;
+  }
+
+  .controls{
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+    width:min(78vw,300px);
+  }
+  .next-btn{
+    width:100%;
+    padding:14px 0;
+    border-radius:999px;
+    border:none;
+    background:linear-gradient(135deg,var(--l2),#e06a1a);
+    color:#fff;
+    font-family:inherit;
+    font-size:14px; font-weight:700;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(239,127,43,0.35);
+    transition: transform 0.15s;
+  }
+  .next-btn:active{ transform:scale(0.98); }
+  .next-btn[hidden]{ display:none; }
+
+  .meta-row{
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%;
+    font-size:12px; color:#8a8272; font-weight:600;
+  }
+  .toggle-wrap{ display:flex; align-items:center; gap:8px; }
+  .toggle{
+    position:relative; width:40px; height:22px; border-radius:999px;
+    background:#e6ddc8; border:1px solid #d8cdb2;
+    cursor:pointer; transition:background 0.25s;
+  }
+  .toggle.on{ background:linear-gradient(90deg,var(--l4),#9575d6); border-color:var(--l4); }
+  .toggle::after{
+    content:""; position:absolute; top:2px; left:2px;
+    width:16px; height:16px; border-radius:50%;
+    background:#fff; transition:left 0.25s; box-shadow:0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle.on::after{ left:20px; }
+  .toggle-label{ font-size:12px; color:#6b6355; font-weight:700; }
+
+  .reset-btn{
+    background:none; border:none; color:#a89a80;
+    font-size:11.5px; letter-spacing:0.04em; text-decoration:underline;
+    cursor:pointer; margin-top:2px; font-family:inherit; font-weight:600;
+  }
+
+  .lvl4-note{
+    font-size:11px; color:#9585c2; text-align:center; line-height:1.55;
+    max-width:280px; font-weight:600;
+  }
+
+  footer{
+    margin-top:24px; font-size:10.5px; letter-spacing:0.06em; color:#a89a80;
+    text-align:center; font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">dot<span class="dot-o" style="background:var(--l2)"></span></div>
+    <h1>TALK CARD</h1>
+    <div class="sub">めくるたびに、少しずつ本音に近づく。</div>
+  </header>
+
+  <div class="stage">
+    <div class="deck-shadow"><span></span><span></span></div>
+    <div class="card pulse" id="card">
+      <div class="face face-back">
+        <div class="back-plate">
+          <div class="back-mark">dot<span class="dot-o" style="background:var(--l2)"></span></div>
+          <div class="back-sub">TALK CARD</div>
+        </div>
+        <div class="back-tap" id="backTap">タップしてめくる</div>
+      </div>
+      <div class="face face-front">
+        <div class="corner-flag" id="cornerFlag"><span class="flag-num" id="flagNum">1</span></div>
+        <div class="tag-pill" id="tagPill">LIGHT</div>
+        <div class="q-wrap">
+          <div class="q-text" id="qText">-</div>
+        </div>
+        <div class="front-wordmark" id="frontWordmark">dot<span class="dot-o" style="background:currentColor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="next-btn" id="nextBtn" hidden>次のカードへ ▶</button>
+
+    <div class="meta-row">
+      <span class="counter" id="counter">0枚目</span>
+      <div class="toggle-wrap">
+        <span class="toggle-label">本音OK</span>
+        <div class="toggle" id="lvl4Toggle"></div>
+      </div>
+    </div>
+    <div class="lvl4-note">ONにするとLEVEL4「REAL TALK」が出やすくなります。場の空気が温まってから解禁するのがおすすめ。</div>
+
+    <button class="reset-btn" id="resetBtn">最初からやり直す</button>
+  </div>
+
+  <footer>9人前後で順番にどうぞ &mdash; LIGHT → ABOUT YOU → WORK → REAL TALK</footer>
+</div>
+
+<script>
+const QUESTIONS = {
+  1: {
+    num: "1", name: "LEVEL 1", tag: "LIGHT", color: "var(--l1)",
+    items: [
+      "最近、仕事でちょっと嬉しかったことは？",
+      "自分のお店の好きなところは？",
+      "dot.に入って一番印象に残っている出来事は？",
+      "最近スタッフに言われて嬉しかった言葉は？",
+      "今の仕事で「実は得意かも」と思っていることは？",
+      "一緒に働いてみたいと思う人ってどんな人？",
+      "仕事中、どんな瞬間が一番自分らしいと思う？",
+      "dot.の中で1日だけ誰かと入れ替わるなら誰？",
+      "もし店長じゃなかったら、dot.で何担当をやってそう？",
+      "スタッフには言っていない「仕事中の小さなクセ」は？",
+      "自分を動物に例えるなら何？",
+      "急に3連休をもらったら何する？",
+      "dot.メンバーで無人島に行くなら、誰を1人連れていく？",
+      "自分を美容室のメニューに例えるなら何？"
+    ]
+  },
+  2: {
+    num: "2", name: "LEVEL 2", tag: "ABOUT YOU", color: "var(--l2)",
+    items: [
+      "店長として一番大切にしていることは？",
+      "スタッフと接するときに意識していることは？",
+      "「こんな店長でいたい」と思う理想像は？",
+      "仕事で落ち込んだとき、どうやって立て直す？",
+      "自分がスタッフだった頃、上司にされて嬉しかったことは？",
+      "逆に「これは嫌だったな」と覚えている関わり方は？",
+      "自分が頑張れるのは、どんなとき？",
+      "周りからどんなふうに頼られると嬉しい？",
+      "自分の「店長あるある」を1つ教えて。",
+      "スタッフから見た自分にキャッチコピーをつけるなら？",
+      "自分が部下だったら、自分みたいな店長は「アリ？ナシ？」",
+      "「これだけは誰にも負けない」という謎の自信は？",
+      "忙しいときの自分に出る「分かりやすいサイン」は？",
+      "自分の取扱説明書に「⚠️注意」と書くなら何？"
+    ]
+  },
+  3: {
+    num: "3", name: "LEVEL 3", tag: "WORK", color: "var(--l3)",
+    items: [
+      "店長になって、一番難しいと感じていることは？",
+      "実は周りにもっと助けてほしいと思っていることは？",
+      "自分の店長としての「ここはまだ苦手」と思うところは？",
+      "上司や幹部に「こうしてもらえると動きやすい」と思うことは？",
+      "スタッフに本当はもっと伝えたいと思っていることは？",
+      "自分がうまく伝えられず、誤解されやすいと思うところは？",
+      "店長同士でもっと協力できたらいいと思うことは？",
+      "「実はあのとき大変だった」と今だから話せることは？",
+      "自分がスタッフだったら「店長の自分」に一言物申すなら？",
+      "「店長だから言えないけど、本当は○○したい！」は？",
+      "店長としての自分に点数をつけるなら何点？残りは何が足りない？",
+      "自分が機嫌悪そうなとき、実はどうしてほしい？",
+      "「これ私だけ？」と思っている店長としての悩みは？",
+      "自分の弱点を「必殺技」っぽい名前にすると？"
+    ]
+  },
+  4: {
+    num: "4", name: "LEVEL 4", tag: "REAL TALK", color: "var(--l4)",
+    items: [
+      "この中の誰かに「実は感謝していること」を伝えてください。",
+      "この中の誰かの「尊敬しているところ」を本人に伝えてください。",
+      "今まで誰かに助けてもらった、忘れられない出来事は？",
+      "自分が店長として「もっとこうなりたい」と思っていることは？",
+      "今、一人では解決できないと思っている仕事の悩みは？",
+      "周りのみんなに「これだけは知っておいてほしい」という自分のことは？",
+      "自分が困っているとき、周りにどう接してもらえると嬉しい？",
+      "1年後、今いるメンバーとどんな関係になっていたい？",
+      "このメンバーだからこそ、これから一緒にやってみたいことは？",
+      "この中で「実はこの人のここ、結構好き」と思っているところを本人に伝えて。",
+      "自分がピンチのとき「この人なら助けてくれそう」と思う人は？その理由は？",
+      "自分の店長人生を映画にするなら、今のタイトルは？",
+      "5年後、このメンバーで集まったとき何を笑い話にしていたい？",
+      "最後に、今この場にいるみんなへ伝えたいことは？"
+    ]
+  }
+};
+
+const usedByLevel = {1:new Set(),2:new Set(),3:new Set(),4:new Set()};
+let drawCount = 0;
+let rotation = 0;
+let transitioning = false;
+let showingFront = false;
+let level4Unlocked = false;
+let currentPreload = null;
+
+const cardEl = document.getElementById('card');
+const nextBtn = document.getElementById('nextBtn');
+const counterEl = document.getElementById('counter');
+const qText = document.getElementById('qText');
+const cornerFlag = document.getElementById('cornerFlag');
+const flagNum = document.getElementById('flagNum');
+const tagPill = document.getElementById('tagPill');
+const frontWordmark = document.getElementById('frontWordmark');
+const backTap = document.getElementById('backTap');
+const toggleEl = document.getElementById('lvl4Toggle');
+const resetBtn = document.getElementById('resetBtn');
+
+function weightsFor(n){
+  let base;
+  if(n<=3) base={1:0.7,2:0.3};
+  else if(n<=6) base={1:0.3,2:0.5,3:0.2};
+  else base={1:0.15,2:0.35,3:0.4,4:0.10};
+  if(!level4Unlocked) delete base[4];
+  return base;
+}
+
+function pickLevel(weights){
+  const entries = Object.entries(weights);
+  const sum = entries.reduce((a,[,w])=>a+w,0);
+  let r = Math.random()*sum;
+  for(const [lvl,w] of entries){
+    if(r < w) return Number(lvl);
+    r -= w;
+  }
+  return Number(entries[entries.length-1][0]);
+}
+
+function pickQuestion(level){
+  const pool = QUESTIONS[level].items;
+  const used = usedByLevel[level];
+  if(used.size >= pool.length) used.clear();
+  let idx;
+  do { idx = Math.floor(Math.random()*pool.length); } while(used.has(idx));
+  used.add(idx);
+  return { level, text: pool[idx] };
+}
+
+function selectNext(n){
+  const w = weightsFor(n);
+  const level = pickLevel(w);
+  return pickQuestion(level);
+}
+
+function renderFront(q){
+  const meta = QUESTIONS[q.level];
+  flagNum.textContent = meta.num;
+  tagPill.textContent = meta.tag;
+  cornerFlag.style.background = meta.color;
+  frontWordmark.style.color = meta.color;
+  qText.textContent = q.text;
+}
+
+function preloadNext(){
+  const nextDrawIndex = drawCount + 1;
+  currentPreload = selectNext(nextDrawIndex);
+  renderFront(currentPreload);
+}
+
+function advance(){
+  if(transitioning) return;
+  transitioning = true;
+  cardEl.classList.remove('pulse');
+  rotation += 180;
+  const willShowFront = (rotation/180) % 2 === 1;
+  cardEl.style.transform = `rotateY(${rotation}deg)`;
+
+  if(willShowFront){
+    drawCount += 1;
+    counterEl.textContent = drawCount + '枚目';
+  }
+
+  setTimeout(()=>{
+    transitioning = false;
+    showingFront = willShowFront;
+    if(willShowFront){
+      nextBtn.hidden = false;
+      backTap.style.opacity = 0;
+    } else {
+      nextBtn.hidden = true;
+      backTap.style.opacity = 1;
+      preloadNext();
+    }
+  }, 700);
+}
+
+cardEl.addEventListener('click', advance);
+nextBtn.addEventListener('click', (e)=>{ e.stopPropagation(); advance(); });
+
+toggleEl.addEventListener('click', ()=>{
+  level4Unlocked = !level4Unlocked;
+  toggleEl.classList.toggle('on', level4Unlocked);
+  if(!showingFront && !transitioning){
+    preloadNext();
+  }
+});
+
+resetBtn.addEventListener('click', ()=>{
+  drawCount = 0;
+  rotation = 0;
+  transitioning = false;
+  showingFront = false;
+  Object.values(usedByLevel).forEach(s=>s.clear());
+  cardEl.style.transition = 'none';
+  cardEl.style.transform = 'rotateY(0deg)';
+  requestAnimationFrame(()=>{
+    cardEl.style.transition = '';
+    cardEl.classList.add('pulse');
+  });
+  nextBtn.hidden = true;
+  backTap.style.opacity = 1;
+  counterEl.textContent = '0枚目';
+  preloadNext();
+});
+
+// initial load
+preloadNext();
+</script>
+</body>
+</html>
